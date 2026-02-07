@@ -145,7 +145,10 @@ class CategotyWidget extends StatelessWidget {
     );
   }
 
-  buildShowModelBottomSheet({required CategoryModel category, required BuildContext context}) {
+  buildShowModelBottomSheet({
+    required CategoryModel category,
+    required BuildContext context,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: SingleChildScrollView(
@@ -177,7 +180,10 @@ class CategotyWidget extends StatelessWidget {
             SizedBox(height: 24),
             CustomButton(
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => MyCartScreen()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => MyCartScreen()),
+                );
               },
               width: double.infinity,
               height: 40,
@@ -196,6 +202,9 @@ class CategotyWidget extends StatelessWidget {
             ),
             SizedBox(height: 16),
             CustomButton(
+              onTap: () {
+                Navigator.of(context).pop();
+              },
               width: double.infinity,
               height: 40,
               borderRadius: 16,

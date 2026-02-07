@@ -36,30 +36,38 @@ class MyCartScreen extends StatelessWidget {
         child: Consumer<CategoryProvider>(
           builder: (context, value, child) {
             return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(height: size.height * 0.02),
                 buildAppBar(provider: value, context: context),
                 SizedBox(height: size.height * 0.05),
-                buildTotalPrice(provider: value),
-                SizedBox(height: size.height * 0.0471),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    "4 Items",
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xff959595),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        buildTotalPrice(provider: value),
+                        SizedBox(height: size.height * 0.0471),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            "4 Items",
+                            textAlign: TextAlign.start,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xff959595),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: size.height * 0.03),
+                        buildListViewItem(
+                          provider: value,
+                          itemCount: value.carts.length,
+                          category: value.carts.keys.toList(),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                SizedBox(height: size.height * 0.03),
-                buildListViewItem(
-                  provider: value,
-                  itemCount: value.carts.length,
-                  category: value.carts.keys.toList(),
                 ),
               ],
             );
@@ -206,15 +214,15 @@ class MyCartScreen extends StatelessWidget {
     required int itemCount,
     required CategoryProvider provider,
   }) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: ListView.separated(
-          itemCount: itemCount,
-          itemBuilder: (context, index) =>
-              ItemWidget(provider: provider, categoryModel: category[index]),
-          separatorBuilder: (context, index) => SizedBox(height: 16),
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: NeverScrollableScrollPhysics(),
+        itemCount: itemCount,
+        itemBuilder: (context, index) =>
+            ItemWidget(provider: provider, categoryModel: category[index]),
+        separatorBuilder: (context, index) => SizedBox(height: 16),
       ),
     );
   }

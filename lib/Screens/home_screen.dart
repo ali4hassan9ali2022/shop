@@ -20,9 +20,8 @@ class HomeScreen extends StatelessWidget {
           child: Consumer<CategoryProvider>(
             builder: (context, value, child) {
               return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: size.height * 0.02), //! 8
+                  SizedBox(height: size.height * 0.03), //! 8
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -72,32 +71,42 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                   SizedBox(height: size.height * 0.03), //! 24
-                  Text(
-                    "Recommendations",
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xff2F2F2F),
-                    ),
-                  ),
-                  SizedBox(height: size.height * 0.016), //! 14
                   Expanded(
-                    child: GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                        childAspectRatio: 0.70,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Recommendations",
+                            textAlign: TextAlign.start,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xff2F2F2F),
+                            ),
+                          ),
+                          SizedBox(height: size.height * 0.016), //! 14
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 16,
+                                  mainAxisSpacing: 16,
+                                  childAspectRatio: 0.69,
+                                ),
+                            itemCount: AppHelper.categories.length,
+                            itemBuilder: (context, index) {
+                              return CategotyWidget(
+                                index: index,
+                                provider: value,
+                                categoryModel: AppHelper.categories[index],
+                              );
+                            },
+                          ),
+                        ],
                       ),
-                      itemCount: AppHelper.categories.length,
-                      itemBuilder: (context, index) {
-                        return CategotyWidget(
-                          index: index,
-                          provider: value,
-                          categoryModel: AppHelper.categories[index],
-                        );
-                      },
                     ),
                   ),
                 ],
