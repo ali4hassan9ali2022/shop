@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:provider/provider.dart';
 import 'package:shop/Core/Utils/app_assets.dart';
+import 'package:shop/Models/category_model.dart';
+import 'package:shop/Providers/category_provider.dart';
 import 'package:shop/Widgets/custom_button.dart';
 import 'package:shop/Widgets/item_widget.dart';
 
@@ -20,7 +23,7 @@ class MyCartScreen extends StatelessWidget {
         color: Color(0xff004AAC),
         child: Center(
           child: Text(
-            "View Cart",
+            "Checkout",
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w500,
@@ -30,61 +33,108 @@ class MyCartScreen extends StatelessWidget {
         ),
       ),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: size.height * 0.02),
-            buildAppBar(),
-            SizedBox(height: size.height * 0.05),
-            buildTotalPrice(),
-            SizedBox(height: size.height * 0.0471),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                "4 Items",
-                textAlign: TextAlign.start,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xff959595),
+        child: Consumer<CategoryProvider>(
+          builder: (context, value, child) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(height: size.height * 0.02),
+                buildAppBar(provider: value, context: context),
+                SizedBox(height: size.height * 0.05),
+                buildTotalPrice(provider: value),
+                SizedBox(height: size.height * 0.0471),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    "4 Items",
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xff959595),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            SizedBox(height: size.height * 0.03),
-            buildListViewItem(),
-          ],
+                SizedBox(height: size.height * 0.03),
+                buildListViewItem(
+                  provider: value,
+                  itemCount: value.carts.length,
+                  category: value.carts.keys.toList(),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  buildAppBar() {
+  buildAppBar({
+    required CategoryProvider provider,
+    required BuildContext context,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(onPressed: () {}, icon: Icon(Icons.arrow_back_ios)),
+          IconButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            icon: Icon(Icons.arrow_back_ios),
+          ),
           Text(
-            "My Cart ",
+            "My Cart",
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Color(0xff2F2F2F),
             ),
           ),
-          SvgPicture.asset(AppAssets.imageShoppingBasket),
+          provider.carts.isNotEmpty
+              ? Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    SvgPicture.asset(AppAssets.imageShoppingBasket),
+                    Positioned(
+                      top: 0,
+                      left: -2,
+                      child: Container(
+                        padding: EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Color(0xffFF3838),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Text(
+                            provider.carts.length.toString(),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xffFFFFFF),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : SvgPicture.asset(AppAssets.imageShoppingBasket),
         ],
       ),
     );
   }
 
-  buildTotalPrice() {
+  buildTotalPrice({required CategoryProvider provider}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
         children: [
-          buildTotol(title: "Items Total", price: "96,449"),
+          buildTotal(
+            title: "Items Total",
+            price: "${provider.getTotalPrice()}",
+          ),
           SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -108,13 +158,13 @@ class MyCartScreen extends StatelessWidget {
             ],
           ),
           SizedBox(height: 16),
-          buildTotol(title: "Total", price: "96,449"),
+          buildTotal(title: "Total", price: "${provider.getTotalPrice()}"),
         ],
       ),
     );
   }
 
-  buildTotol({required String title, required String price}) {
+  buildTotal({required String title, required String price}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -151,13 +201,18 @@ class MyCartScreen extends StatelessWidget {
     );
   }
 
-  buildListViewItem() {
+  buildListViewItem({
+    required List<CategoryModel> category,
+    required int itemCount,
+    required CategoryProvider provider,
+  }) {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
         child: ListView.separated(
-          itemCount: 10,
-          itemBuilder: (context, index) => ItemWidget(),
+          itemCount: itemCount,
+          itemBuilder: (context, index) =>
+              ItemWidget(provider: provider, categoryModel: category[index]),
           separatorBuilder: (context, index) => SizedBox(height: 16),
         ),
       ),
