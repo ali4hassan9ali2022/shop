@@ -141,7 +141,7 @@ class MyCartScreen extends StatelessWidget {
         children: [
           buildTotal(
             title: "Items Total",
-            price: "${provider.getTotalPrice()}",
+            price: provider.getTotalPrice().toStringAsFixed(3),
           ),
           SizedBox(height: 16),
           Row(
@@ -166,7 +166,10 @@ class MyCartScreen extends StatelessWidget {
             ],
           ),
           SizedBox(height: 16),
-          buildTotal(title: "Total", price: "${provider.getTotalPrice()}"),
+          buildTotal(
+            title: "Total",
+            price: provider.getTotalPrice().toStringAsFixed(3),
+          ),
         ],
       ),
     );
