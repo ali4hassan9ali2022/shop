@@ -50,7 +50,7 @@ class MyCartScreen extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
-                            "4 Items",
+                            "${value.carts.length} Items",
                             textAlign: TextAlign.start,
                             style: TextStyle(
                               fontSize: 14,
